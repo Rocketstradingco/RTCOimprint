@@ -4,7 +4,7 @@
 **Why it matters:** without it, half-finished work gets written into notes and reads like settled fact ("the backup works", when it only worked once). With it, every session sees what's open, what's next, and what not to touch, and the notes stay trustworthy.
 
 ```
-memtool.py say --kind level "LEVEL 6 // IN PROGRESS: tracking unfinished work"
+memtool.py say --kind level --hold 0 "LEVEL 6 // IN PROGRESS: tracking unfinished work"
 ```
 
 ## The rule of thumb (tell the owner)
@@ -43,6 +43,8 @@ memtool.py add imprint\starter-notes\say-how-you-know.md
 `memtool.py wip list` shows their item, and STARTUP.md lists it.
 
 ## Report
+
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Then:
 
 ```
 memtool.py say --kind done "LEVEL 6 CLEAR // tracking: <title>"

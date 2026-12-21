@@ -205,6 +205,45 @@ def unmanage(path: Path) -> None:
         write(path, (text[:start].rstrip() + "\n" + text[end:].lstrip()).strip() + "\n")
 
 
+HOOK_MARK = "terminal close --if-working"
+
+
+def claude_settings() -> Path:
+    return Path.home() / ".claude" / "settings.json"
+
+
+def claude_hook(h: Path | None) -> str:
+    """Add (h given) or remove (h None) the Stop hook that closes a work-mode terminal when Claude
+    finishes a turn. Touches only its own entry; leaves a settings.json it can't parse alone."""
+    path = claude_settings()
+    try:
+        data = json.loads(read(path)) if path.exists() and read(path).strip() else {}
+    except (ValueError, OSError):
+        return f"left {path} alone (couldn't parse it); add the terminal hook by hand if wanted"
+    if not isinstance(data, dict):
+        return f"left {path} alone (unexpected shape)"
+    hooks = data.get("hooks") if isinstance(data.get("hooks"), dict) else {}
+    stop = [g for g in hooks.get("Stop", []) if not (isinstance(g, dict) and any(
+        HOOK_MARK in str(x.get("command", "")) for x in g.get("hooks", []) if isinstance(x, dict)))]
+    if h is not None:
+        cmd = f'"{sys.executable}" "{(h / "tools" / "memtool.py").as_posix()}" {HOOK_MARK}'
+        stop.append({"hooks": [{"type": "command", "command": cmd}]})
+    if stop:
+        hooks["Stop"] = stop
+    else:
+        hooks.pop("Stop", None)
+    if hooks:
+        data["hooks"] = hooks
+    else:
+        data.pop("hooks", None)
+    new = json.dumps(data, indent=2) + "\n"
+    if not path.exists() or read(path) != new:
+        if data or path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write(path, new)
+    return f"terminal hook {'set' if h is not None else 'removed'} in {path}"
+
+
 def do_build(h: Path, quiet: bool = False) -> dict:
     cfg = config(h)
     startup = build_startup(h)
@@ -217,6 +256,9 @@ def do_build(h: Path, quiet: bool = False) -> dict:
         target = Path.home() / ".claude" / "CLAUDE.md"
         managed(target, f"{cfg.get('name', 'Imprint')} memory loads from its home:\n@{(h / 'STARTUP.md').as_posix()}")
         wired.append(str(target))
+        hook_msg = claude_hook(h)
+        if not quiet and hook_msg.startswith("left"):
+            print("  " + hook_msg)
     if agents.get("codex"):
         codex_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
         target = codex_home / "AGENTS.md"
@@ -363,6 +405,8 @@ def cmd_wire(a):
                 agents[key] = False
                 unmanage(path)
                 print(f"unwired {key}: removed the managed block from {path}")
+                if key == "claude":
+                    print("  " + claude_hook(None))
     else:
         if not (a.claude or a.codex):
             raise Fail("say which: --claude, --codex, or both")
@@ -681,6 +725,7 @@ def cmd_recall(a):
 
 
 POPUP_KINDS = ("level", "ask")
+ASK_HOLD = 30
 
 
 def popups_wanted() -> bool:
@@ -689,6 +734,32 @@ def popups_wanted() -> bool:
         return bool(config(home()).get("terminal_popups", True))
     except Fail:
         return True
+
+
+LAUNCH_GRACE = 10.0   # seconds a just-launched window gets to write terminal.pid
+
+
+def terminal_starting() -> bool:
+    """A window was launched moments ago and hasn't come up yet (it deletes terminal.launched
+    as soon as it has written terminal.pid)."""
+    launched = comms_dir() / "terminal.launched"
+    if os.name != "nt" or not launched.exists():
+        return False
+    import time
+    return time.time() - launched.stat().st_mtime < LAUNCH_GRACE
+
+
+def wait_until_running() -> bool:
+    """Give a window that's still starting the chance to come up; True once it's running."""
+    import time
+    deadline = time.time() + LAUNCH_GRACE
+    while time.time() < deadline:
+        if terminal_running():
+            return True
+        if not terminal_starting():
+            return False
+        time.sleep(0.25)
+    return terminal_running()
 
 
 def terminal_running() -> bool:
@@ -716,15 +787,25 @@ def open_terminal(popup: bool = True) -> bool:
         return False
     import subprocess
     (comms_dir() / "terminal.close").unlink(missing_ok=True)
+    write(comms_dir() / "terminal.launched", now())
     subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)]
                      + (["-Popup"] if popup else []), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return True
 
 
 def set_hold(seconds: int | None) -> None:
+    """Seconds the window stays after its last message. 0 = work mode: it stays until
+    `terminal close` (or a key), so it can be up for the whole of a task."""
     if seconds is not None:
         comms_dir().mkdir(parents=True, exist_ok=True)
-        write(comms_dir() / "terminal.hold", str(max(2, min(seconds, 600))))
+        write(comms_dir() / "terminal.hold", "0" if seconds <= 0 else str(max(2, min(seconds, 600))))
+
+
+def get_hold() -> int | None:
+    try:
+        return int(read(comms_dir() / "terminal.hold").strip())
+    except (OSError, ValueError):
+        return None
 
 
 def cmd_say(a):
@@ -735,9 +816,11 @@ def cmd_say(a):
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "comms.log", "a", encoding="utf-8", newline="\n") as fh:
         fh.write(f"{now()}\t{a.kind}\t{text}\n")
+    if a.hold is None and a.kind == "ask" and get_hold() == 0:
+        a.hold = ASK_HOLD   # a question ends the task: let it linger, then close, instead of staying for good
     set_hold(a.hold)
     wants_pop = a.pop or a.kind in POPUP_KINDS
-    if terminal_running():
+    if terminal_running() or terminal_starting():
         print("posted (the terminal is open and shows it now)")
     elif a.no_open or not wants_pop:
         print("posted to the log (no pop-up)")
@@ -755,14 +838,16 @@ def cmd_terminal(a):
     if a.term_cmd == "status":
         print("open" if terminal_running() else "closed")
     elif a.term_cmd == "close":
-        if terminal_running():
+        if a.if_working and get_hold() != 0:
+            print("left open (not in work mode; it closes itself)")
+        elif terminal_running() or wait_until_running():   # a window still starting gets a moment to come up
             write(folder / "terminal.close", now())   # the window sees this and exits cleanly within a second
             print("closing")
         else:
             print("already closed")
     else:  # title / show
         set_hold(a.hold)
-        if terminal_running():
+        if terminal_running() or terminal_starting():
             print("already open")
         elif open_terminal(popup=(a.term_cmd == "show")):
             print("opened; it closes itself when done")
@@ -804,13 +889,17 @@ def main(argv=None) -> int:
     s.add_argument("text", nargs="+"); s.add_argument("--kind", default="info", choices=SAY_KINDS)
     s.add_argument("--pop", action="store_true", help="pop the terminal up for this post whatever its kind")
     s.add_argument("--no-open", "--quiet", dest="no_open", action="store_true", help="log only, never pop up")
-    s.add_argument("--hold", type=int, help="seconds the pop-up stays after its last message (default 8)")
+    s.add_argument("--hold", type=int, help="seconds the pop-up stays after its last message (default 8); "
+                   "0 = stay until `terminal close` (work mode, for the length of a task)")
     s.set_defaults(fn=cmd_say)
     tc = sub.add_parser("terminal", help="control the RTCO Labs terminal window")
     tc = tc.add_subparsers(dest="term_cmd", required=True)
     for name, helptext in (("title", "play the title screen"), ("show", "pop up the recent messages")):
-        s = tc.add_parser(name, help=helptext); s.add_argument("--hold", type=int, help="seconds before it closes")
-    tc.add_parser("close", help="close it now (cleanly)")
+        s = tc.add_parser(name, help=helptext)
+        s.add_argument("--hold", type=int, help="seconds before it closes; 0 = until `terminal close`")
+    s = tc.add_parser("close", help="close it now (cleanly)")
+    s.add_argument("--if-working", action="store_true",
+                   help="close only a work-mode window (--hold 0); the Claude Code hook uses this at the end of a turn")
     tc.add_parser("status", help="open or closed")
     for p in tc.choices.values():
         p.set_defaults(fn=cmd_terminal)

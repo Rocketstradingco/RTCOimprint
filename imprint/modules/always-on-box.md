@@ -5,7 +5,7 @@
 **Why it matters:** a desktop gets shut down, sleeps, reboots for updates. Anything scheduled on it runs late or not at all. An always-on box makes "every night at 3 am" actually happen.
 
 ```
-memtool.py say --kind level "MODULE // ALWAYS-ON BOX: giving it a job"
+memtool.py say --kind level --hold 0 "MODULE // ALWAYS-ON BOX: giving it a job"
 ```
 
 ## Steps
@@ -25,6 +25,8 @@ The dashboard is written for Windows (CPU and disk readings use Windows calls). 
 Disable the timers or services you added (`systemctl disable --now NAME`), and remove their files. Each should be listed in the box's note.
 
 ## Check and report
+
+Teach, don't just report (briefing rule 2): what this module added, why, and what it does for them, at the depth they chose.
 
 The box shows up in the dashboard; any scheduled job has run once by hand and written its log.
 

@@ -5,7 +5,7 @@
 **Why it matters:** with several machines, the two classic failures are acting on the wrong one, and each machine slowly drifting into its own version of the truth.
 
 ```
-memtool.py say --kind level "MODULE // MORE PCS: linking your machines"
+memtool.py say --kind level --hold 0 "MODULE // MORE PCS: linking your machines"
 ```
 
 ## 1. Reaching them: SSH with a key
@@ -40,6 +40,8 @@ From the field: read the "About working with other agents" section of `imprint/F
 Remove the key lines from each machine's `authorized_keys`, delete the `Host` blocks, and stop Syncthing sharing if it was set up.
 
 ## Check and report
+
+Teach, don't just report (briefing rule 2): what this module added, why, and what it does for them, at the depth they chose.
 
 Every machine answers `ssh <alias> hostname`, and the dashboard shows them up.
 

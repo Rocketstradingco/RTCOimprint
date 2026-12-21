@@ -4,7 +4,7 @@
 **Why it matters:** an agent that doesn't know which machines exist will guess, and query the wrong one. The map is also what the dashboard watches, and recon decides which modules unlock at level 3.
 
 ```
-memtool.py say --kind level "LEVEL 2 // RECON: mapping your machines"
+memtool.py say --kind level --hold 0 "LEVEL 2 // RECON: mapping your machines"
 ```
 
 ## Ground rules
@@ -71,7 +71,7 @@ Read the "About machines" and "Windows things that cost us hours" sections of `i
 
 ## Report
 
-Summarize the map in a few lines (machines, which are always on, which get watched), then:
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Summarize the map in a few lines (machines, which are always on, which get watched), then:
 
 ```
 memtool.py say --kind done "LEVEL 2 CLEAR // N machines mapped"

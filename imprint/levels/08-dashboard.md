@@ -4,7 +4,7 @@
 **Why it matters:** the owner sees at a glance how much AI usage is left, whether their machines are up, and the state of the memory, without asking an agent and spending tokens on it.
 
 ```
-memtool.py say --kind level "LEVEL 8 // DASHBOARD: bringing the screens online"
+memtool.py say --kind level --hold 0 "LEVEL 8 // DASHBOARD: bringing the screens online"
 ```
 
 ## What it is
@@ -55,6 +55,8 @@ Read the "About building" section of `imprint/FIELD-NOTES.md`.
 - If they chose start-at-login, the shortcut exists. (The true test is their next sign-in; mention it in the debrief.)
 
 ## Report
+
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Then:
 
 ```
 memtool.py say --kind done "LEVEL 8 CLEAR // dashboard live on http://localhost:8420"

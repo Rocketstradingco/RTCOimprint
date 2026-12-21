@@ -4,7 +4,7 @@
 **Why it matters:** memory either stays small and true, or it rots. It rots when it fills with stale status, duplicates and guesses, and then agents trust it less than their own guesses. A few habits keep it useful for years.
 
 ```
-memtool.py say --kind level "LEVEL 5 // MEMORY: teaching it to remember well"
+memtool.py say --kind level --hold 0 "LEVEL 5 // MEMORY: teaching it to remember well"
 ```
 
 ## How the memory works (explain this to the owner in plain words)
@@ -71,7 +71,7 @@ Read the "About memory" section of `imprint/FIELD-NOTES.md`.
 
 ## Report
 
-Give the note count by type and the startup size, plus the three phrases. Then:
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Give the note count by type and the startup size, plus the three phrases. Then:
 
 ```
 memtool.py say --kind done "LEVEL 5 CLEAR // N notes, startup X KB of Y KB"

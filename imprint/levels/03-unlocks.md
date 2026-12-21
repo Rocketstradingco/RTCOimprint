@@ -4,7 +4,7 @@
 **Why it matters:** a kit that teaches everything teaches nothing. A one-laptop owner needs a clean, small setup. An owner with a rack of Pis needs the extras. The point is the right setup for them, not the biggest one.
 
 ```
-memtool.py say --kind level "LEVEL 3 // UNLOCKS: choosing your modules"
+memtool.py say --kind level --hold 0 "LEVEL 3 // UNLOCKS: choosing your modules"
 ```
 
 ## The modules
@@ -30,6 +30,8 @@ Don't open the module files yet. They're read when they're played.
 `save.md` has a modules section the owner agreed to.
 
 ## Report
+
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Then:
 
 ```
 memtool.py say --kind done "LEVEL 3 CLEAR // modules: <list or none>"

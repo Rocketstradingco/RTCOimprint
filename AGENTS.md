@@ -19,4 +19,4 @@ Read `imprint/BRIEFING.md` in full and follow it. That file and the level files 
 
 - **This kit is public.** Never write the owner's details (names, addresses, IPs, keys, passwords) into files in this folder. Their data goes in their Imprint home, outside it.
 - **Their approval mode is their choice.** Whatever mode you were launched in, don't ask them to change it and don't work around it.
-- **You control the terminal** (`memtool.py say`, `memtool.py terminal ...`). Use it to mark moments, not to fill the screen: they may have only one monitor.
+- **You control the terminal** (`memtool.py say`, `memtool.py terminal ...`). It stays up while you work and closes when you hand back to the owner (briefing rule 5). Use it to mark moments, not to fill the screen: they may have only one monitor.

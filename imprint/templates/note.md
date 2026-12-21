@@ -12,5 +12,7 @@ For a rule, add:
 
 **How to apply:** what to do in practice.
 
+For an owner's own preference (level 4), also add **Weight:** strong, medium or light, and when it doesn't apply. It's a lean, not an absolute.
+
 Link related notes with [[their-name]]. Where trust matters, say how you know (seen, reported, inferred).
 Delete these instructions and add `pinned: true` to the header only if this rule must load in full every session.

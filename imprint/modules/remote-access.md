@@ -5,7 +5,7 @@
 **Why it matters:** forwarding ports on the router puts their machines on the open internet. A private overlay network gives the same reach to their own devices only.
 
 ```
-memtool.py say --kind level "MODULE // REMOTE ACCESS: reaching home from anywhere"
+memtool.py say --kind level --hold 0 "MODULE // REMOTE ACCESS: reaching home from anywhere"
 ```
 
 ## Steps
@@ -23,6 +23,8 @@ memtool.py say --kind level "MODULE // REMOTE ACCESS: reaching home from anywher
 Remove the device in the overlay's admin page, and uninstall the app.
 
 ## Check and report
+
+Teach, don't just report (briefing rule 2): what this module added, why, and what it does for them, at the depth they chose.
 
 The owner opens the dashboard on their phone, using mobile data rather than home Wi-Fi.
 

@@ -3,7 +3,7 @@
 **Summary:** three small tools that come from running a bigger system, where each one fixed a problem that kept coming back. A secret store, so passwords never end up in notes. An incident record, so failures are tracked until they're fixed and then turned into lessons. And recall, so the reason behind a decision can be found again instead of re-argued. All three are part of `memtool.py`, with nothing extra to install.
 
 ```
-memtool.py say --kind level "LEVEL 7 // TOOLKIT: secrets, incidents, recall"
+memtool.py say --kind level --hold 0 "LEVEL 7 // TOOLKIT: secrets, incidents, recall"
 ```
 
 ## 1. Secret store
@@ -65,6 +65,8 @@ memtool.py add imprint\starter-notes\verify-before-deleting.md imprint\starter-n
 - `memtool.py recall` found something from this setup.
 
 ## Report
+
+Teach, don't just report (briefing rule 2): what you built, where it lives, why it's there and what it does for them, at the depth they chose. Then:
 
 ```
 memtool.py say --kind done "LEVEL 7 CLEAR // secrets, incidents and recall online"

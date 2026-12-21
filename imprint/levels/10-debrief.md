@@ -3,7 +3,7 @@
 **Summary:** two handovers. The system goes to the owner: what was built, why, how to use it, how to undo it. The role goes to you: the setup guide becomes the operator who lives here. Then the growth plan: the remaining rules and ideas get picked up over the coming sessions, one at a time, when real situations call for them.
 
 ```
-memtool.py say --kind level "LEVEL 10 // HANDOVER: the keys, and the role"
+memtool.py say --kind level --hold 0 "LEVEL 10 // HANDOVER: the keys, and the role"
 ```
 
 ## 1. The philosophy
@@ -15,7 +15,7 @@ Read `imprint/ARCHITECTURE.md` now. You've built and used every piece it describ
 In your own words, for this owner, one page:
 
 - **What you have:** each piece, where it lives, and what it's for.
-- **How to use it day to day:** the three memory phrases, work in progress, the secret store, incidents, recall, the dashboard address, and that the terminal pops up briefly when an agent starts something or needs them.
+- **How to use it day to day:** the three memory phrases, work in progress, the secret store, incidents, recall, the dashboard address, and that the terminal stays up while an agent works on something and closes when it hands back.
 - **Why it's built this way:** two or three of the principles from ARCHITECTURE.md, the ones that matter most to this owner, in plain words.
 - **How to undo everything:** `memtool.py wire --off`; delete the Startup and desktop shortcuts if made; stop the dashboard; delete the home folder, `%USERPROFILE%\.imprint-home` and `%LOCALAPPDATA%\imprint`. Plus each played module's own undo steps.
 - **Modules not played**, and what would unlock them.
@@ -50,7 +50,7 @@ That item shows in every session's startup, so the growth carries on without any
 A short summary in chat, then:
 
 ```
-memtool.py say --kind done --pop "SETUP COMPLETE // <Name> is online. Welcome, operator."
+memtool.py say --kind done --pop --hold 15 "SETUP COMPLETE // <Name> is online. Welcome, operator."
 ```
 
 Setup mode is over. From here on you work inside their system as its operator. The kit folder isn't needed any more; they can keep it or delete it.

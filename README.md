@@ -28,7 +28,7 @@ The owner gave you this link because they want this set up on their PC. You run 
 4. **Host map.** The machines and services the owner actually has, found with them during recon.
 5. **Dashboard** at `http://localhost:8420`: Claude and Codex usage limits with reset times, this PC's health, which machines and services are up, and the memory's state.
 6. **Toolkit (`memtool.py`).** Notes and index, work in progress, an encrypted secret store (so passwords never land in notes), an incident record (what broke, open until fixed), and recall (search past agent sessions for the why behind something).
-7. **The RTCO Labs terminal.** A short pop-up window where the agent announces levels and asks for the owner. It closes itself.
+7. **The RTCO Labs terminal.** A small window that stays up while the agent works, showing what it's on, and closes when the agent hands back to you.
 
 ### Optional (only if recon shows the setup can use it, and the owner chooses it)
 
@@ -49,12 +49,12 @@ Each optional module explains itself when it's offered. If it isn't offered, it 
 - `%USERPROFILE%\<name>\`: your Imprint home (notes, work in progress, host map, settings, secrets encrypted to your Windows account, copies of the tools).
 - `%USERPROFILE%\.imprint-home`: one line saying where the home is.
 - `%LOCALAPPDATA%\imprint\`: the terminal's message log.
-- A marked block in `%USERPROFILE%\.claude\CLAUDE.md` and/or `%USERPROFILE%\.codex\AGENTS.md`, so your agents load the memory. Anything else in those files is left alone.
+- A marked block in `%USERPROFILE%\.claude\CLAUDE.md` and/or `%USERPROFILE%\.codex\AGENTS.md`, so your agents load the memory. For Claude Code, also one hook in `%USERPROFILE%\.claude\settings.json` that closes the terminal when the agent finishes a turn. Anything else in those files is left alone.
 - Only if you agree: a dashboard start-at-login shortcut, a desktop shortcut, and whatever an optional module installs (each one says how to undo it).
 
 **Privacy.** Your notes, host map and secrets never leave your PC. The usage panel reads the sign-in files Claude Code and Codex already keep on your PC, and asks each vendor for your usage. Each token goes only to the company that issued it. Those usage endpoints aren't officially documented, so that panel may break if a vendor changes them; the rest keeps working. The dashboard listens only on your own PC unless you choose otherwise.
 
-**Remove it.** Ask your agent to remove Imprint, or by hand: run `python "%USERPROFILE%\<name>\tools\memtool.py" wire --off`, stop the dashboard (`pythonw.exe` in Task Manager) and delete its shortcuts, then delete `%USERPROFILE%\<name>`, `%USERPROFILE%\.imprint-home` and `%LOCALAPPDATA%\imprint`.
+**Remove it.** Ask your agent to remove Imprint, or by hand: run `python "%USERPROFILE%\<name>\tools\memtool.py" wire --off` (removes the memory blocks and the hook), stop the dashboard (`pythonw.exe` in Task Manager) and delete its shortcuts, then delete `%USERPROFILE%\<name>`, `%USERPROFILE%\.imprint-home` and `%LOCALAPPDATA%\imprint`.
 
 ---
 

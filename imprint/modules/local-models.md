@@ -5,7 +5,7 @@
 **Why it matters:** a local model costs nothing per use and nothing leaves the PC. But it's much weaker than the big cloud models, and too big a model for the card crawls. Setting expectations is half this module.
 
 ```
-memtool.py say --kind level "MODULE // LOCAL MODELS: putting the GPU to work"
+memtool.py say --kind level --hold 0 "MODULE // LOCAL MODELS: putting the GPU to work"
 ```
 
 ## 1. What fits
@@ -38,6 +38,8 @@ A `fact` note: the runner, where models are stored, which models fit, measured s
 Uninstall the runner and delete its model folder (models are large, often 4-20 GB each).
 
 ## Check and report
+
+Teach, don't just report (briefing rule 2): what this module added, why, and what it does for them, at the depth they chose.
 
 The test prompt answered at a measured speed.
 

@@ -185,6 +185,47 @@ class MemtoolTest(unittest.TestCase):
         code, out = self.run_cmd("say", "--kind", "done", "level cleared")
         self.assertIn("no pop-up", out)
 
+    def test_hold_zero_is_work_mode_and_a_question_ends_it(self):
+        memtool.set_hold(0)
+        self.assertEqual(memtool.get_hold(), 0)
+        memtool.set_hold(5000)
+        self.assertEqual(memtool.get_hold(), 600)            # timed holds stay clamped
+        memtool.set_hold(0)
+        self.run_cmd("say", "--kind", "ask", "--no-open", "which drive?")
+        self.assertEqual(memtool.get_hold(), memtool.ASK_HOLD)
+
+    def test_close_if_working_leaves_timed_popups(self):
+        memtool.set_hold(8)
+        code, out = self.run_cmd("terminal", "close", "--if-working")
+        self.assertIn("left open", out)
+        memtool.set_hold(0)
+        code, out = self.run_cmd("terminal", "close", "--if-working")
+        self.assertIn("already closed", out)                  # nothing running in the test
+
+    def test_claude_stop_hook_added_once_and_removed(self):
+        self.run_cmd("init")
+        settings = self.base / ".claude" / "settings.json"
+        settings.parent.mkdir(parents=True)
+        mine = {"model": "x", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo mine"}]}]}}
+        settings.write_text(json.dumps(mine), encoding="utf-8")
+        self.run_cmd("wire", "--claude")
+        self.run_cmd("build")                                  # rebuilding must not add a second hook
+        data = json.loads(settings.read_text(encoding="utf-8"))
+        cmds = [x["command"] for g in data["hooks"]["Stop"] for x in g["hooks"]]
+        self.assertEqual(len(cmds), 2)
+        self.assertEqual(sum(memtool.HOOK_MARK in c for c in cmds), 1)
+        self.run_cmd("wire", "--off")
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), mine)
+
+    def test_claude_hook_leaves_unparseable_settings_alone(self):
+        self.run_cmd("init")
+        settings = self.base / ".claude" / "settings.json"
+        settings.parent.mkdir(parents=True)
+        settings.write_text("{ not json", encoding="utf-8")
+        code, out = self.run_cmd("wire", "--claude")
+        self.assertIn("left", out)
+        self.assertEqual(settings.read_text(encoding="utf-8"), "{ not json")
+
 
 if __name__ == "__main__":
     unittest.main()

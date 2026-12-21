@@ -6,7 +6,8 @@
   The agent controls it with memtool.py: say (--pop, --hold N, --quiet) and terminal title|show|close|status.
 
   Always a normal window, never full screen. It closes itself a few seconds after its last message,
-  or as soon as any key is pressed. Messages live in %LOCALAPPDATA%\imprint\comms.log.
+  or as soon as any key is pressed. In work mode (hold 0, set with --hold 0) it stays up until the agent
+  runs `memtool.py terminal close` at the end of its task, or a key is pressed. Messages live in %LOCALAPPDATA%\imprint\comms.log.
   Display only: it changes nothing else on the computer.
 #>
 param([switch]$Render, [switch]$Popup)
@@ -50,6 +51,7 @@ $holdFile = Join-Path $state 'terminal.hold'
 Remove-Item $closeFlag -ErrorAction SilentlyContinue
 if (-not (Test-Path $log)) { New-Item -ItemType File $log | Out-Null }
 Set-Content -Path $pidFile -Value $PID
+Remove-Item (Join-Path $state 'terminal.launched') -ErrorAction SilentlyContinue   # up now: no longer starting
 
 function Pad([string]$s) {
     $w = 80
@@ -70,10 +72,14 @@ function Close-Out { Remove-Item $pidFile, $closeFlag, $holdFile -ErrorAction Si
 function Get-Hold([int]$default) { try { [int](Get-Content $holdFile -ErrorAction Stop) } catch { $default } }
 
 # Countdown on one line; any key ends it early. Returns $true if new messages arrived meanwhile.
+# $seconds 0 = work mode: no countdown, it waits for the agent's close (or a key).
 function Wait-Close([int]$seconds, [switch]$WatchLog) {
     $start = (Read-Log).Count
-    for ($i = $seconds * 4; $i -gt 0; $i--) {
-        if ($i % 4 -eq 0) { Write-Host -NoNewline "`r   $dim(closes in $([int]($i / 4))s; any key closes now)  $reset" }
+    $work = $seconds -le 0
+    if ($work) { Write-Host -NoNewline "`r   $dim(open while your agent works; any key closes now)  $reset" }
+    for ($i = $seconds * 4; $work -or $i -gt 0; $i--) {
+        if ($work -and (Get-Hold 0) -gt 0) { return $true }   # the hold changed (a question): go round and count down
+        if (-not $work -and $i % 4 -eq 0) { Write-Host -NoNewline "`r   $dim(closes in $([int]($i / 4))s; any key closes now)  $reset" }
         if ((Key-Pressed) -or (Test-Path $closeFlag)) { return $false }
         if ($WatchLog -and (Read-Log).Count -gt $start) { Write-Host "`r$(' ' * 60)"; return $true }
         Start-Sleep -Milliseconds 250
@@ -156,7 +162,7 @@ Write-Host ''
 Type-Line '   STANDBY. Your agent is waiting for you.' $white 18
 Write-Host ''
 Write-Host "   ${grey}When you're ready, tell your agent:$reset  $red${bold}start$reset"
-Write-Host "   ${dim}This window will pop up again briefly when your agent starts a level or needs you.$reset"
+Write-Host "   ${dim}This window comes back while your agent works on a level, and closes when it hands back to you.$reset"
 Write-Host ''
 Set-Content $seenFile (Read-Log).Count       # anything older than the title screen counts as seen
 $null = Wait-Close (Get-Hold 15)
