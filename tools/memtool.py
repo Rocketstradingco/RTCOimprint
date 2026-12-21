@@ -332,9 +332,10 @@ def cmd_init(a):
         if src.exists():
             shutil.copytree(src, h / "tools" / folder, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    notes_src = KIT_TOOLS.parent / "imprint" / "FIELD-NOTES.md"
-    if notes_src.exists():
-        shutil.copy2(notes_src, h / "FIELD-NOTES.md")
+    for doc in ("FIELD-NOTES.md", "ARCHITECTURE.md"):        # reference docs outlive the kit folder
+        src = KIT_TOOLS.parent / "imprint" / doc
+        if src.exists():
+            shutil.copy2(src, h / doc)
     write(POINTER, str(h) + "\n")
     do_build(h, quiet=True)
     print(f"Imprint home ready: {h}")

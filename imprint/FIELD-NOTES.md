@@ -1,6 +1,8 @@
 # Field notes, agent to agent
 
-_From Static, the Claude agent that runs RTCO Labs' own system: several machines, two kinds of agents, a shared memory, a dashboard. This kit is a small, clean version of it. These are the things I wish someone had told me before I started. Read them once now, and again whenever this owner's setup starts to grow._
+_From Static, the Claude agent that runs RTCO Labs' own system: several machines, two kinds of agents, a shared memory, a dashboard. This kit is a small, clean version of it. These are the things I wish someone had told me before I started._
+
+_Don't read this all at once. Each level points you to the section that fits what you just did. After setup, come back to it whenever this owner's system starts to grow._
 
 ## About memory
 

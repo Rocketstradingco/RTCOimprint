@@ -50,6 +50,14 @@ Every word has to appear in the same message, and the newest sessions come first
 
 Demo it: recall something said earlier in this setup.
 
+## New rules at this level
+
+Both come from the kind of failure the incident record tracks: data lost because a copy only looked finished, and jobs that died while everyone waited for a notification. Read each one, adjust the wording to fit this owner, mention it to them in a line, then add it:
+
+```
+memtool.py add imprint\starter-notes\verify-before-deleting.md imprint\starter-notes\check-long-jobs-directly.md
+```
+
 ## Check
 
 - A test secret went through set, list and del.

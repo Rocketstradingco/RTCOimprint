@@ -33,6 +33,8 @@ memtool.py add imprint\modules\notes\check-which-machine.md imprint\modules\note
 
 Add a `fact` note per important machine (role, OS, how to reach it), each a few lines. hosts.json stays the full map.
 
+From the field: read the "About working with other agents" section of `imprint/FIELD-NOTES.md`.
+
 ## Undo
 
 Remove the key lines from each machine's `authorized_keys`, delete the `Host` blocks, and stop Syncthing sharing if it was set up.

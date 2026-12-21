@@ -37,6 +37,18 @@ memtool.py say --kind level "LEVEL 8 // DASHBOARD: bringing the screens online"
 
 To use another port, change `dashboard_port` in `imprint.json` and restart it.
 
+## New rules at this level
+
+You just started something that runs on its own, and wrote a note pointing to it. These two rules are the habits behind that: it isn't done until it's seen working, and it isn't finished until it's documented. Read each one, adjust the wording to fit this owner, mention it to them in a line, then add it:
+
+```
+memtool.py add imprint\starter-notes\done-means-seen-working.md imprint\starter-notes\document-what-you-build.md
+```
+
+## From the field
+
+Read the "About building" section of `imprint/FIELD-NOTES.md`.
+
 ## Check
 
 - `/api/state` answers, and the snapshot has data in every panel that applies.

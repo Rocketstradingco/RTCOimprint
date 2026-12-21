@@ -30,6 +30,14 @@ Open items appear in STARTUP.md, so the next session sees them. A paused item is
 2. Show them it appears in STARTUP.md (`memtool.py build`, then point to the "In progress" section).
 3. Ending a session doesn't close an item. Unfinished work stays open, with a useful next step.
 
+## New rules at this level
+
+Work in progress exists because "done", "tested" and "seen working" are different claims. This rule is the habit behind that. Read each one, adjust the wording to fit this owner, mention it to them in a line, then add it:
+
+```
+memtool.py add imprint\starter-notes\say-how-you-know.md
+```
+
 ## Check
 
 `memtool.py wip list` shows their item, and STARTUP.md lists it.

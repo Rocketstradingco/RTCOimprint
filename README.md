@@ -63,7 +63,8 @@ Each optional module explains itself when it's offered. If it isn't offered, it 
 ```
 AGENTS.md / CLAUDE.md     entry point: standby, then the switch to setup mode
 imprint/BRIEFING.md       the game plan, read once the owner says start
-imprint/FIELD-NOTES.md    advice from the agent that runs the full-size system
+imprint/FIELD-NOTES.md    advice from the agent that runs the full-size system, read in pieces
+imprint/ARCHITECTURE.md   how the system is built and why (read at the handover)
 imprint/levels/           one file per level: objective, why, steps, check, report
 imprint/modules/          optional extras, read only when unlocked
 imprint/starter-notes/    working rules for agents, written for a newcomer

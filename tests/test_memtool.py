@@ -46,7 +46,7 @@ class MemtoolTest(unittest.TestCase):
         h = self.home()
         self.assertEqual(h.name, "nerve-center")
         for p in ("imprint.json", "STARTUP.md", "notes", "wip/done", "tools/memtool.py", "tools/dashboard/server.py",
-                  "tools/terminal/terminal.ps1", "FIELD-NOTES.md"):
+                  "tools/terminal/terminal.ps1", "FIELD-NOTES.md", "ARCHITECTURE.md"):
             self.assertTrue((h / p).exists(), p)
         self.assertEqual(json.loads((h / "imprint.json").read_text())["name"], "Nerve Center")
 

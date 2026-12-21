@@ -60,6 +60,10 @@ Then two notes (type `fact`):
 
 Also record in `save.md` the **unlock signals** you saw: other PCs, an always-on box (Pi, NAS, server), a GPU with 6 GB+ of video memory, or the owner wanting to reach things from their phone or away from home.
 
+## From the field
+
+Read the "About machines" and "Windows things that cost us hours" sections of `imprint/FIELD-NOTES.md`.
+
 ## Check
 
 - `memtool.py check` is all clear (it validates hosts.json).

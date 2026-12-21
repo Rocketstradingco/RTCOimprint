@@ -3,21 +3,29 @@
 **Objective:** get to know the owner, name the system, and create their Imprint home.
 **Why it matters:** everything after this is fitted to them. A setup built on guesses fits nobody.
 
-## Open the level
-
-Post to the terminal, then explain in chat (in your own words) what Imprint is and why it's built this way. That's in the briefing under "Why it's built this way". Keep it to a short paragraph.
-
-```
-python tools\memtool.py say --kind level "LEVEL 1 // INTERVIEW: getting to know you"
-```
-
 ## 1. Check the toolchain (quietly, before asking anything)
 
 - Python 3.10 or newer: `python -c "import sys; print(sys.version)"`. On a fresh Windows, `python` can be a Store shortcut that opens the Microsoft Store instead of running. If it isn't there, explain why it's needed (the memory tool and dashboard are Python), then offer `winget install -e --id Python.Python.3.12` and follow their approval mode. After installing, a new terminal may be needed before `python` is found.
 - Which agents are installed: `claude --version`, `codex --version`. Note what's there. Don't install the one they don't use.
 - PowerShell 7 (`pwsh`) is nice to have, not required.
 
-## 2. The interview
+## 2. Open the level, and meet your second screen
+
+You have a way to mark moments for the owner: the RTCO Labs terminal. It's a small window that pops up, shows your message, and closes itself after a few seconds. You control it:
+
+- `memtool.py say --kind level "..."` when a level starts, and `--kind ask "..."` when you're waiting on them. These two pop it up.
+- `--kind done`, `--kind warn` and `--kind info` go to its log quietly, unless you add `--pop`.
+- `--hold N` keeps a pop-up open N seconds (8 by default). `memtool.py terminal close` closes it now, and `terminal show` replays recent messages.
+
+Use it to mark moments, not to narrate every step: the owner may have only one monitor. Chat is the conversation; the terminal is the scoreboard. If they'd rather have no pop-ups, set `"terminal_popups": false` in `imprint.json` once the home exists.
+
+```
+python tools\memtool.py say --kind level "LEVEL 1 // INTERVIEW: getting to know you"
+```
+
+Then explain in chat, in your own words and in a short paragraph, what Imprint is and why it's built this way (the briefing's "Why it's built this way").
+
+## 3. The interview
 
 Talk like a person, not a form: two or three questions at a time, react to the answers, follow up where it matters. Cover:
 
@@ -26,9 +34,10 @@ Talk like a person, not a form: two or three questions at a time, react to the a
 - How hands-on do they want to be? Explain each step, or just handle routine things and ask only about big ones?
 - Has an AI ever done something that annoyed them? Each answer becomes one of their rules at level 4. Write them down.
 - Do they already know of other devices on their network that matter (another PC, a Raspberry Pi, a NAS, a server)? Recon will look anyway, but this primes it.
-- **The name.** Their system is called Imprint. Offer to rename it: it'll appear on the dashboard, in the memory and on the terminal. Any name works. If they don't care, keep Imprint.
+- **Your name, if they want one.** Agents that will live in a system for a long time often do better with a name of their own: it gives the role a shape. Offer it once, lightly. If they pick one, use it; if not, move on.
+- **The system's name.** Their system is called Imprint. Offer to rename it: it'll appear on the dashboard, in the memory and on the terminal. Any name works. If they don't care, keep Imprint.
 
-## 3. Create the home
+## 4. Create the home
 
 ```
 python tools\memtool.py init --name "THEIR NAME FOR IT"
@@ -36,14 +45,18 @@ python tools\memtool.py init --name "THEIR NAME FOR IT"
 
 This creates `%USERPROFILE%\<name>` with `notes\`, `wip\` and `tools\` (copies of the memory tool, dashboard and terminal, so the home works even if this kit folder is deleted). From now on, use the home's copy: `python "<home>\tools\memtool.py" ...`. If they rename it later: `memtool.py rename "New Name"`.
 
-## 4. First notes
+## 5. First notes
 
 Write two notes from `imprint/templates/note.md` (type `owner`), in your words, from what they told you:
 
 - `owner-profile`: who they are, what to call them, how they like to work (how hands-on, how much explanation).
 - `owner-goals`: what they want agents for, in their words where possible.
 
-Put the "AI annoyed me" answers aside for level 4. Then copy `imprint/templates/save.md` to `<home>\save.md` and fill it in.
+If they named you, add a third note, `agent-name` (type `owner`): the name, and that they chose it. Put the "AI annoyed me" answers aside for level 4. Then copy `imprint/templates/save.md` to `<home>\save.md` and fill it in.
+
+## From the field
+
+Read the "About the owner" section of `imprint/FIELD-NOTES.md` now, and only that section. It's what you'll need for the rest of the interview-style work.
 
 ## Check
 

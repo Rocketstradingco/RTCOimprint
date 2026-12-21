@@ -16,9 +16,21 @@ memtool.py say --kind level "LEVEL 5 // MEMORY: teaching it to remember well"
 - **Durable only.** A note holds what will still be true next week. A problem being worked on, or something not verified yet, goes in work in progress (level 6). When a fact changes, update the note to the new fact. Don't stack up a history of fixes.
 - **Say how you know** when it matters: seen directly, reported by someone, or inferred.
 
-## The layers (explain with the table in the briefing)
+## The layers: small at the top, denser the further down
 
-Small at the top, denser further down: the startup file every session reads, then notes read when relevant, then the files and sources notes point to. Show the owner where their own notes sit in it. The rule that keeps it cheap: if something is needed every session, promote a one-line hook, never the content.
+This is the core idea of the whole system, and how you'll find things from now on. Explain it to the owner using their own notes as the example. (The full philosophy behind it comes at the handover, once you've built every piece.)
+
+| Layer | What | Read | Size |
+|---|---|---|---|
+| 0 | The marked block in the agent's own rules file | every session, automatically | a few lines: "load STARTUP.md" |
+| 1 | `STARTUP.md`: pinned rules, one line per note, open work, open incidents | every session | budgeted, about 3,000 tokens |
+| 2 | Notes: one fact each, with why and how to apply | when the index line matters | a few lines each |
+| 3 | What notes point to: READMEs beside tools, hosts.json, project docs | when working in that area | as long as it needs |
+| 4 | The raw source: the systems themselves, logs, past sessions | only to answer a specific question | unbounded |
+
+Each layer down is read less often and holds more detail. Two rules keep it working:
+- **Never pull a lower layer up.** If something is needed every session, promote a one-line hook, not the content.
+- **Every layer points down.** An index line names its note, a note names its file, a file names its source. You should always be one step from more detail, and never have to scan.
 
 ## 1. Save what you've learned
 
@@ -39,6 +51,18 @@ Go back over the interview and recon. Anything durable that isn't a note yet (a 
 - **"What do you know about...?"**: the agent searches the notes (`memtool.py find TEXT`). For *why* something was decided, it also searches past sessions (`memtool.py recall WORDS`, level 7).
 
 Record these phrases in a pinned `rule` note named `memory-habits`, in your own words, so every future session knows them.
+
+## New rules at this level
+
+This one is about the memory you just learned, so it lands here. It's pinned: it should be in front of you every time you're about to write a note. Read each one, adjust the wording to fit this owner, mention it to them in a line, then add it:
+
+```
+memtool.py add imprint\starter-notes\memory-is-durable-only.md
+```
+
+## From the field
+
+Read the "About memory" section of `imprint/FIELD-NOTES.md`.
 
 ## Check
 

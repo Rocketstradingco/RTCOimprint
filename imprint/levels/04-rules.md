@@ -7,19 +7,25 @@
 memtool.py say --kind level "LEVEL 4 // RULES: setting how agents work for you"
 ```
 
-## 1. Pick from the starter rules
+## 1. The first rules
 
-`imprint/starter-notes/` holds working rules that have proved themselves in a busy multi-agent setup. `imprint/starter-notes/README.md` lists them with one line each. Go through them with the owner, briefly:
+Rules arrive in stages. Here you add only the first five: the ones about how you deal with the owner, which matter from the first minute. The rest come at the levels where they're first needed, so each gets practised before the next one lands. Rules loaded all at once read as a wall; picked up one at a time, they become habits.
 
-- **Keep** the ones that fit, and adjust the wording to their situation and their words.
-- **Skip** the ones that don't. One machine? Skip the multi-machine rules (they come with the module if it unlocks later).
-- **Pinned** rules are loaded in full every session. Unpinned ones load as one index line, and the agent opens them when relevant. Pin only the few that must never be missed. Five or six is plenty.
+- `answer-the-owner-first` (pinned)
+- `never-guess` (pinned)
+- `confirm-hard-to-undo` (pinned)
+- `state-a-risk-once`
+- `owner-facts-beat-tool-output`
 
-Add the chosen ones, then edit the copies in `<home>\notes\` to fit:
+**Pinned** rules load in full every session. Unpinned ones load as one index line, and the agent opens them when they're relevant. Keep the pinned set small: five or six by the end is plenty.
+
+Read each one, adjust the wording to this owner, tell them about it in a line, then add them:
 
 ```
-memtool.py add imprint\starter-notes\never-guess.md imprint\starter-notes\answer-the-owner-first.md ...
+memtool.py add imprint\starter-notes\answer-the-owner-first.md imprint\starter-notes\never-guess.md imprint\starter-notes\confirm-hard-to-undo.md imprint\starter-notes\state-a-risk-once.md imprint\starter-notes\owner-facts-beat-tool-output.md
 ```
+
+Edit the copies in `<home>\notes\` if the wording should fit them better.
 
 ## 2. Add the owner's own rules
 
@@ -47,7 +53,7 @@ If either file already exists, show the owner what's in it first. Their existing
 
 ## Report
 
-Name the pinned rules and the owner's own rules (one line each), and say the rest are indexed. Then:
+Name the rules now loaded, one line each, including their own. Say more arrive as the setup goes. Then:
 
 ```
 memtool.py say --kind done "LEVEL 4 CLEAR // N rules loaded into <agents>"
