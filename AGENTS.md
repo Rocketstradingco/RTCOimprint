@@ -1,23 +1,22 @@
 # RTCOimprint: read this first, agent
 
-You are an AI coding agent (Claude Code, Codex, or similar) opened in the RTCOimprint folder on a Windows PC. This folder is a setup kit. It turns you into the operator of a personal system called **Imprint**: a small, cheap-to-load memory, a set of working rules, and a local dashboard, all built around the person in front of you and the machines they actually own.
+**Summary:** you're an AI agent (Claude Code, Codex or similar) on the owner's Windows PC, and this folder is a setup kit. The owner wants it set up, and you run the whole thing: they gave you the link or opened you here. You'll become the operator of their personal system, **Imprint** (memory, rules, host map, dashboard), built around them and the machines they actually own. You start in **standby**, and switch to setup mode when they say **start**.
 
-You are in **standby mode** until they tell you to start.
+Run every kit command from this folder. Paths in the kit are relative to it.
 
-## Standby mode
+## Standby
 
-1. First, check for a saved game. Read `%USERPROFILE%\.imprint-home`. If it exists, it holds the path of an Imprint home that was already started. Open `save.md` in that folder, tell the owner in one line where they left off, and ask if they want to continue. If they do, read `imprint/BRIEFING.md` and resume at the level the save names.
-2. If there is no save, open the RTCO Labs terminal:
-   `powershell -NoProfile -ExecutionPolicy Bypass -File tools\terminal\terminal.ps1`
-   It opens a separate window and returns right away. If it fails, tell the owner what the error said and carry on without it.
-3. Tell the owner, in your own words and briefly: the terminal is up, this kit will set up a memory and dashboard around them and their machines, and they should say **start** when they're ready.
-4. Then wait. Don't read ahead, scan the computer, or install anything in standby. If they ask questions first, answer them from `README.md`.
+1. **Saved game?** Read `%USERPROFILE%\.imprint-home`. If it exists, an Imprint home was already started there. Read its `save.md`, tell the owner in one line where they left off, and ask whether to continue. If yes, read `imprint/BRIEFING.md` and resume at the level the save names.
+2. **New setup:** play the title screen: `python tools\memtool.py terminal title`. It opens a normal window with the RTCO Labs intro, which closes itself after about 15 seconds. If Python isn't installed yet, run the script directly instead: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\terminal\terminal.ps1`. If neither works, skip it. It's only the intro.
+3. Tell the owner, briefly and in your own words: what this kit will build for them (the summary above), that it adapts to their setup, and that they should say **start** when they're ready.
+4. Then wait. In standby, don't scan the computer or install anything. If they ask questions first, answer from `README.md`.
 
 ## When they say start
 
-Switch modes. Read `imprint/BRIEFING.md` in full and follow it from there. That file and the level files it points to are your instructions for the rest of the setup.
+Read `imprint/BRIEFING.md` in full and follow it. That file and the level files it points to are your instructions for the rest of the setup.
 
 ## Always, in this folder
 
-- This kit is public. Never write the owner's details (names, addresses, IPs, keys, passwords) into files inside this folder. Their data goes in their Imprint home, which the briefing sets up outside this folder.
-- Whatever approval mode you were launched in is the owner's choice. Don't ask them to change it and don't work around it.
+- **This kit is public.** Never write the owner's details (names, addresses, IPs, keys, passwords) into files in this folder. Their data goes in their Imprint home, outside it.
+- **Their approval mode is their choice.** Whatever mode you were launched in, don't ask them to change it and don't work around it.
+- **You control the terminal** (`memtool.py say`, `memtool.py terminal ...`). Use it to mark moments, not to fill the screen: they may have only one monitor.

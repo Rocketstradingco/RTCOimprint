@@ -166,8 +166,11 @@ function renderMemory(m) {
     <div class="row"><span class="k">startup load</span>${bar(pct, pct > 100 ? "hot" : "cool")}<span class="v">${(m.startup_bytes / 1000).toFixed(1)} / ${(m.budget_bytes / 1000).toFixed(0)} KB</span></div>
     <div class="row"><span class="k">pinned rules</span><span class="v">${m.pinned}</span></div>
     <div class="row"><span class="k">wired</span><span class="v">${Object.entries(m.agents || {}).filter(([, on]) => on).map(([a]) => a).join(", ") || '<span class="red">none</span>'}</span></div>
+    <div class="row"><span class="k">secrets</span><span class="v">${m.secrets} stored, encrypted</span></div>
+    <h2 style="margin-top:12px">Incidents</h2>${(m.incidents || []).length ? m.incidents.map((i) => `<div class="row"><span class="red">#${i.id}</span><span>${esc(i.what)}</span><span class="v faint">${esc(i.where || "")} ${esc(i.opened)}</span></div>`).join("") : `<div class="empty">none open</div>`}
     <h2 style="margin-top:12px">In progress</h2>${wip}${probs}`;
-  $("mem-meta").textContent = m.problems.length ? `${m.problems.length} to fix` : "all clear";
+  const open = (m.incidents || []).length;
+  $("mem-meta").textContent = open ? `${open} incident${open > 1 ? "s" : ""} open` : (m.problems.length ? `${m.problems.length} to fix` : "all clear");
   $("home").textContent = m.home;
 }
 

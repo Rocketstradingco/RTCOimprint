@@ -1,0 +1,12 @@
+{
+  "lan": "192.168.1.0/24",
+  "gateway": "192.168.1.1",
+  "hosts": [
+    {"id": "desktop", "name": "Main PC", "ip": "192.168.1.20", "kind": "pc", "this": true, "always_on": false},
+    {"id": "router", "name": "Router", "ip": "192.168.1.1", "kind": "router", "always_on": true},
+    {"id": "nas", "name": "NAS", "ip": "192.168.1.30", "kind": "nas", "always_on": true, "check": {"tcp": 445}}
+  ],
+  "services": [
+    {"name": "NAS web page", "url": "http://192.168.1.30:5000/"}
+  ]
+}

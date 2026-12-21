@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Imprint dashboard: one local page for AI usage, this PC, the network and the memory.
 
-Python 3.10+, standard library only, Windows. Listens on 127.0.0.1 only (the port comes from
-imprint.json, default 8420). Reads the host map from hosts.json in the Imprint home.
+Python 3.10+, standard library only, Windows. Listens on 127.0.0.1 only unless imprint.json sets "bind"
+(the port comes from imprint.json too, default 8420). Reads the host map from hosts.json in the Imprint home.
 
   python server.py            start it
   python server.py --once     print one state snapshot as JSON and exit (for checks)
@@ -306,8 +306,9 @@ def main() -> int:
         return 0
     for fn in (network_loop, usage_loop):
         threading.Thread(target=fn, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    print(f"Imprint dashboard on http://localhost:{a.port}  (Ctrl+C to stop)")
+    bind = CFG.get("bind", "127.0.0.1")     # see modules/remote-access.md before changing this
+    server = ThreadingHTTPServer((bind, a.port), Handler)
+    print(f"Imprint dashboard on http://{'localhost' if bind == '127.0.0.1' else bind}:{a.port}  (Ctrl+C to stop)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

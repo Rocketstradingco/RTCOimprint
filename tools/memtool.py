@@ -163,6 +163,12 @@ def build_startup(h: Path) -> str:
     other = [n for n in all_notes if n[1].get("type") not in TYPES and n not in pinned]
     if other:
         lines += ["### Other", ""] + [f"- **{s}**: {m.get('description', '')}" for s, m, _, _ in other] + [""]
+    open_inc = [i for i in incidents(h) if i.get("status") == "open"]
+    if open_inc:
+        lines += ["## Open incidents", "", f"_Close with `python \"{tool}\" incident close ID --fix \"...\"`._", ""]
+        lines += [f"- #{i['id']} ({i['opened']}): {i['what']}" + (f" [{i['where']}]" if i.get("where") else "")
+                  for i in open_inc]
+        lines.append("")
     live = [w for w in wips(h) if w[1].get("status") != "done"]
     if live:
         lines += ["## In progress", "", "_Read the item before working in its area._", ""]
@@ -296,6 +302,8 @@ def status(h: Path) -> dict:
         "wip": [{"slug": s, "title": m.get("title", ""), "status": m.get("status", ""),
                  "next": m.get("next", ""), "touched": m.get("touched", "")} for s, m, _, _ in wips(h)],
         "problems": problems(h),
+        "incidents": [i for i in incidents(h) if i.get("status") == "open"],
+        "secrets": len(list((h / "secrets").glob("*.dpapi"))) if (h / "secrets").exists() else 0,
         "agents": cfg.get("agents", {}),
     }
 
@@ -324,6 +332,9 @@ def cmd_init(a):
         if src.exists():
             shutil.copytree(src, h / "tools" / folder, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    notes_src = KIT_TOOLS.parent / "imprint" / "FIELD-NOTES.md"
+    if notes_src.exists():
+        shutil.copy2(notes_src, h / "FIELD-NOTES.md")
     write(POINTER, str(h) + "\n")
     do_build(h, quiet=True)
     print(f"Imprint home ready: {h}")
@@ -380,8 +391,15 @@ def cmd_new(a):
 
 def cmd_add(a):
     h = home(a.home)
-    for f in a.files:
-        src = Path(f)
+    files = []
+    for f in a.files:                      # expand wildcards here: PowerShell passes them through as-is
+        matched = sorted(Path().glob(f)) if any(c in f for c in "*?[") else [Path(f)]
+        if not matched or not matched[0].exists():
+            raise Fail(f"no such file: {f}")
+        files += matched
+    for src in files:
+        if src.name.lower() == "readme.md":
+            continue
         meta, _ = parse(read(src))
         if not meta.get("name") or not meta.get("description") or meta.get("type") not in TYPES:
             raise Fail(f"{src}: needs name, description and type ({', '.join(TYPES)}) in its header")
@@ -508,6 +526,170 @@ def comms_dir() -> Path:
     return Path(base) / "imprint"
 
 
+# ------------------------------------------------------------------ secrets (Windows DPAPI)
+
+class _Blob(__import__("ctypes").Structure):
+    _fields_ = [("cbData", __import__("ctypes").c_ulong),
+                ("pbData", __import__("ctypes").POINTER(__import__("ctypes").c_char))]
+
+
+def _dpapi(data: bytes, protect: bool) -> bytes:
+    """Encrypt/decrypt with the Windows account's own key: only this user on this PC can read it back."""
+    if os.name != "nt":
+        raise Fail("the secret store uses Windows DPAPI; it only works on Windows")
+    import ctypes
+    buf = ctypes.create_string_buffer(data, len(data))
+    src, out = _Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), _Blob()
+    fn = ctypes.windll.crypt32.CryptProtectData if protect else ctypes.windll.crypt32.CryptUnprotectData
+    if not fn(ctypes.byref(src), None, None, None, None, 0x1, ctypes.byref(out)):   # 0x1: no UI
+        raise Fail("Windows refused to " + ("encrypt" if protect else "decrypt") + " the secret")
+    try:
+        return ctypes.string_at(out.pbData, out.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(out.pbData)
+
+
+def cmd_secret(a):
+    h = home(a.home)
+    folder = h / "secrets"
+    if a.secret_cmd == "list":
+        for p in sorted(folder.glob("*.dpapi")):
+            print(p.stem)
+        return
+    check_name(a.name)
+    p = folder / f"{a.name}.dpapi"
+    if a.secret_cmd == "set":
+        if a.prompt:
+            import getpass
+            value = getpass.getpass(f"value for {a.name} (not shown): ")
+        else:
+            value = sys.stdin.read().rstrip("\r\n")
+        if not value:
+            raise Fail("empty value; pipe it in, or use --prompt to type it")
+        folder.mkdir(exist_ok=True)
+        p.write_bytes(_dpapi(value.encode("utf-8"), True))
+        print(f"stored {a.name}")
+    elif a.secret_cmd == "get":
+        if not p.exists():
+            raise Fail(f"no secret {a.name!r}")
+        sys.stdout.write(_dpapi(p.read_bytes(), False).decode("utf-8"))
+    elif a.secret_cmd == "del":
+        if p.exists():
+            p.unlink()
+        print(f"deleted {a.name}")
+
+
+# ------------------------------------------------------------------ incidents
+
+def incidents(h: Path) -> list[dict]:
+    p = h / "incidents.jsonl"
+    if not p.exists():
+        return []
+    out = []
+    for line in read(p).splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
+
+
+def save_incidents(h: Path, items: list[dict]) -> None:
+    write(h / "incidents.jsonl", "".join(json.dumps(i) + "\n" for i in items))
+
+
+def cmd_incident(a):
+    h = home(a.home)
+    items = incidents(h)
+    if a.inc_cmd == "open":
+        new_id = max([i.get("id", 0) for i in items] + [0]) + 1
+        items.append({"id": new_id, "opened": now(), "what": a.what, "where": a.where or "", "status": "open"})
+        save_incidents(h, items)
+        print(f"incident #{new_id} open")
+    elif a.inc_cmd == "close":
+        for i in items:
+            if i.get("id") == a.id:
+                i.update(status="closed", closed=now(), fix=a.fix)
+                break
+        else:
+            raise Fail(f"no incident #{a.id}")
+        save_incidents(h, items)
+        print(f"incident #{a.id} closed. If it taught a lasting lesson, write it as a rule note.")
+    else:
+        for i in items:
+            if a.all or i.get("status") == "open":
+                extra = f" -> fixed: {i['fix']}" if i.get("fix") else ""
+                print(f"#{i['id']:<3} {i['status']:6} {i['opened']}  {i['what']}"
+                      f"{' (' + i['where'] + ')' if i.get('where') else ''}{extra}")
+    do_build(h, quiet=True)
+
+
+# ------------------------------------------------------------------ recall (search past sessions)
+
+def _texts(node, out):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("text", "content", "output", "arguments") and isinstance(v, str):
+                out.append(v)
+            else:
+                _texts(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _texts(v, out)
+
+
+def cmd_recall(a):
+    """Search Claude Code and Codex transcripts on this PC: every word must appear in one message."""
+    words = [w.lower() for w in a.words]
+    roots = [("claude", Path.home() / ".claude" / "projects"),
+             ("codex", Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions")]
+    files = []
+    for agent, root in roots:
+        if root.exists():
+            files += [(agent, p) for p in root.rglob("*.jsonl")]
+    files.sort(key=lambda x: x[1].stat().st_mtime, reverse=True)
+    hits = 0
+    for agent, path in files:
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            low = line.lower()
+            if not all(w in low for w in words):
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            texts = []
+            _texts(rec, texts)
+            for t in texts:
+                tl = t.lower()
+                if all(w in tl for w in words):
+                    at = tl.find(words[0])
+                    snippet = " ".join(t[max(0, at - 160): at + 240].split())
+                    when = str(rec.get("timestamp", ""))[:16].replace("T", " ")
+                    print(f"[{agent} {when} {path.stem[:20]}] ...{snippet}...\n")
+                    hits += 1
+                    break
+            if hits >= a.limit:
+                print(f"(first {a.limit} hits, newest sessions first; narrow it with more words)")
+                return
+    print(f"{hits} hit(s) across {len(files)} session files" if hits else "nothing found")
+
+
+POPUP_KINDS = ("level", "ask")
+
+
+def popups_wanted() -> bool:
+    """The owner can turn pop-ups off with "terminal_popups": false in imprint.json."""
+    try:
+        return bool(config(home()).get("terminal_popups", True))
+    except Fail:
+        return True
+
+
 def terminal_running() -> bool:
     pid_file = comms_dir() / "terminal.pid"
     if os.name != "nt" or not pid_file.exists():
@@ -527,14 +709,21 @@ def terminal_running() -> bool:
     return bool(ok) and code.value == 259                 # STILL_ACTIVE
 
 
-def open_terminal() -> bool:
-    for script in (KIT_TOOLS / "terminal" / "terminal.ps1",):
-        if script.exists():
-            import subprocess
-            subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
-                              "-Resume"], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            return True
-    return False
+def open_terminal(popup: bool = True) -> bool:
+    script = KIT_TOOLS / "terminal" / "terminal.ps1"
+    if os.name != "nt" or not script.exists():
+        return False
+    import subprocess
+    (comms_dir() / "terminal.close").unlink(missing_ok=True)
+    subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)]
+                     + (["-Popup"] if popup else []), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return True
+
+
+def set_hold(seconds: int | None) -> None:
+    if seconds is not None:
+        comms_dir().mkdir(parents=True, exist_ok=True)
+        write(comms_dir() / "terminal.hold", str(max(2, min(seconds, 600))))
 
 
 def cmd_say(a):
@@ -545,12 +734,39 @@ def cmd_say(a):
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "comms.log", "a", encoding="utf-8", newline="\n") as fh:
         fh.write(f"{now()}\t{a.kind}\t{text}\n")
-    if a.no_open or os.name != "nt" or terminal_running():
-        print("posted")
-    elif open_terminal():
-        print("posted; the terminal was closed, so it was reopened")
+    set_hold(a.hold)
+    wants_pop = a.pop or a.kind in POPUP_KINDS
+    if terminal_running():
+        print("posted (the terminal is open and shows it now)")
+    elif a.no_open or not wants_pop:
+        print("posted to the log (no pop-up)")
+    elif not popups_wanted():
+        print("posted to the log (the owner turned pop-ups off in imprint.json)")
+    elif open_terminal(popup=True):
+        print("posted; the terminal pops up, shows it, and closes itself")
     else:
-        print("posted (no terminal script found to open)")
+        print("posted to the log (no terminal on this system)")
+
+
+def cmd_terminal(a):
+    folder = comms_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    if a.term_cmd == "status":
+        print("open" if terminal_running() else "closed")
+    elif a.term_cmd == "close":
+        if terminal_running():
+            write(folder / "terminal.close", now())   # the window sees this and exits cleanly within a second
+            print("closing")
+        else:
+            print("already closed")
+    else:  # title / show
+        set_hold(a.hold)
+        if terminal_running():
+            print("already open")
+        elif open_terminal(popup=(a.term_cmd == "show")):
+            print("opened; it closes itself when done")
+        else:
+            print("no terminal on this system")
 
 
 def main(argv=None) -> int:
@@ -583,10 +799,41 @@ def main(argv=None) -> int:
     sub.add_parser("build", help="regenerate STARTUP.md and the agent blocks").set_defaults(fn=cmd_build)
     sub.add_parser("check", help="lint notes, wip, hosts.json and the budget").set_defaults(fn=cmd_check)
     sub.add_parser("status", help="JSON summary (the dashboard uses this)").set_defaults(fn=cmd_status)
-    s = sub.add_parser("say", help="post a line to the RTCO Labs terminal (reopens it if closed)")
+    s = sub.add_parser("say", help="post a line to the RTCO Labs terminal; level/ask posts pop it up")
     s.add_argument("text", nargs="+"); s.add_argument("--kind", default="info", choices=SAY_KINDS)
-    s.add_argument("--no-open", action="store_true", help="post without reopening a closed terminal")
+    s.add_argument("--pop", action="store_true", help="pop the terminal up for this post whatever its kind")
+    s.add_argument("--no-open", "--quiet", dest="no_open", action="store_true", help="log only, never pop up")
+    s.add_argument("--hold", type=int, help="seconds the pop-up stays after its last message (default 8)")
     s.set_defaults(fn=cmd_say)
+    tc = sub.add_parser("terminal", help="control the RTCO Labs terminal window")
+    tc = tc.add_subparsers(dest="term_cmd", required=True)
+    for name, helptext in (("title", "play the title screen"), ("show", "pop up the recent messages")):
+        s = tc.add_parser(name, help=helptext); s.add_argument("--hold", type=int, help="seconds before it closes")
+    tc.add_parser("close", help="close it now (cleanly)")
+    tc.add_parser("status", help="open or closed")
+    for p in tc.choices.values():
+        p.set_defaults(fn=cmd_terminal)
+
+    sc = sub.add_parser("secret", help="passwords and keys, encrypted to this Windows account")
+    sc = sc.add_subparsers(dest="secret_cmd", required=True)
+    s = sc.add_parser("set", help="value from stdin, or --prompt to type it unseen")
+    s.add_argument("name"); s.add_argument("--prompt", action="store_true")
+    s = sc.add_parser("get", help="print the value (no newline)"); s.add_argument("name")
+    s = sc.add_parser("del"); s.add_argument("name")
+    sc.add_parser("list", help="names only")
+    for p in sc.choices.values():
+        p.set_defaults(fn=cmd_secret)
+
+    ic = sub.add_parser("incident", help="record what broke; open ones show at startup")
+    ic = ic.add_subparsers(dest="inc_cmd", required=True)
+    s = ic.add_parser("open"); s.add_argument("what"); s.add_argument("--where", help="machine or service")
+    s = ic.add_parser("close"); s.add_argument("id", type=int); s.add_argument("--fix", required=True)
+    s = ic.add_parser("list"); s.add_argument("--all", action="store_true")
+    for p in ic.choices.values():
+        p.set_defaults(fn=cmd_incident)
+
+    s = sub.add_parser("recall", help="search past Claude Code and Codex sessions on this PC")
+    s.add_argument("words", nargs="+"); s.add_argument("--limit", type=int, default=8); s.set_defaults(fn=cmd_recall)
 
     w = sub.add_parser("wip", help="work in progress").add_subparsers(dest="wip_cmd", required=True)
     s = w.add_parser("start"); s.add_argument("slug"); s.add_argument("--title", required=True); s.add_argument("--next")
